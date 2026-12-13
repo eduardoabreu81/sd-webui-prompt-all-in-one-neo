@@ -6,7 +6,7 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
-[![Version](https://img.shields.io/badge/Version-0.4.0-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
+[![Version](https://img.shields.io/badge/Version-0.4.1-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-all-in-one-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/stargazers)
 
@@ -33,6 +33,10 @@
 ---
 
 ## 🆕 What's New
+
+### v0.4.1 - reForge Support
+
+- **Runs on reForge (Gradio 6)** - the tag panels show up under the prompts again, in txt2img and img2img; before, they ended up at the bottom of the page. Forge Neo is unchanged
 
 ### v0.4.0: Long Tags & Card Previews
 
