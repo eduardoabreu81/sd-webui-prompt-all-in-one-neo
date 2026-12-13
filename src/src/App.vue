@@ -886,22 +886,13 @@ export default {
                     if (data[item.hideGroupTagsKey] !== null) {
                         item.hideGroupTags = data[item.hideGroupTagsKey]
                     }
-                    item.$prompt = common.gradioApp().querySelector("#" + item.prompt)
-                    item.$textarea = item.$prompt.getElementsByTagName("textarea")[0]
-                    item.$steps = common.gradioApp().querySelector("#" + item.steps)
                 })
+                this.attachPrompts()
                 this.$nextTick(() => {
-                    this.prompts.forEach(item => {
-                        const $prompt = common.gradioApp().querySelector("#" + item.id)
-                        console.log($prompt);
-                        item.$prompt.parentElement.parentElement.after($prompt)
-                        item.$prompt.parentElement.parentElement.style.display = item.hideDefaultInput ? 'none' : 'flex'
-                        // item.$textarea.parentNode.appendChild($prompt)
-                    })
-
                     this.startWatchSave = true
                     this.startCheckpointWatcher()
                 })
+                this.watchLazyTabs()
 
                 this.handlePaste()
 
@@ -938,6 +929,51 @@ export default {
                     clientX: 283,
                 })*/
             })
+        },
+        // Binds one prompt to WebUI's textarea and moves its panel under it. False while the textarea does not exist
+        // yet: Gradio 6 (reForge) renders the img2img tab only when it is first opened.
+        attachPrompt(item) {
+            if (item.$textarea) return true
+            const $prompt = common.gradioApp().querySelector("#" + item.prompt)
+            const $textarea = $prompt ? $prompt.getElementsByTagName("textarea")[0] : null
+            if (!$textarea) return false
+            item.$prompt = $prompt
+            item.$steps = common.gradioApp().querySelector("#" + item.steps)
+            // renders this prompt's <physton-prompt> (v-if), so its element exists on the next tick
+            item.$textarea = $textarea
+            this.$nextTick(() => {
+                const $panel = common.gradioApp().querySelector("#" + item.id)
+                const $row = $prompt.parentElement ? $prompt.parentElement.parentElement : null
+                if (!$panel || !$row) return
+                $row.after($panel)
+                $row.style.display = item.hideDefaultInput ? 'none' : 'flex'
+            })
+            return true
+        },
+        attachPrompts() {
+            let all = true
+            this.prompts.forEach(item => {
+                if (!this.attachPrompt(item)) all = false
+            })
+            return all
+        },
+        // The prompts of tabs rendered later (img2img on Gradio 6) are attached when their tab appears
+        watchLazyTabs() {
+            if (this.attachPrompts()) return
+            let done = false
+            const check = () => {
+                if (done) return
+                this.handlePaste()
+                done = this.attachPrompts()
+            }
+            if (typeof onAfterUiUpdate === 'function') {
+                onAfterUiUpdate(check)
+            } else {
+                const timer = setInterval(() => {
+                    check()
+                    if (done) clearInterval(timer)
+                }, 1000)
+            }
         },
         loadGroupTags() {
             return this.gradioAPI.getGroupTags(this.languageCode).then(data => {
@@ -1055,9 +1091,13 @@ export default {
             const $pastes = gradioApp().querySelectorAll("#paste")
             if (!$pastes || $pastes.length <= 0) return
             $pastes.forEach(($paste, index) => {
+                // called again when a tab is rendered later (Gradio 6): each button gets its copy once
+                if ($paste.dataset.paioPaste) return
+                $paste.dataset.paioPaste = '1'
                 // 拷贝一个新的按钮
                 const $pasteNew = $paste.cloneNode(true)
-                $pasteNew.id = 'paste-new-' + index
+                delete $pasteNew.dataset.paioPaste
+                $pasteNew.id = 'paste-new-' + common.gradioApp().querySelectorAll('[data-paio-paste]').length
                 $pasteNew.innerHTML = '🗒'
                 // 加到原来的按钮后面一个
                 $paste.parentNode.insertBefore($pasteNew, $paste.nextSibling)
