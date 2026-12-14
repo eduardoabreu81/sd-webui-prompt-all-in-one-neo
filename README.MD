@@ -22,7 +22,6 @@
 ## 📋 Table of Contents
 
 - [What's New](#-whats-new)
-- [Roadmap](#️-roadmap)
 - [Features](#-features)
   - [Quality Presets](#-quality-presets-)
 - [Demo](#-demo)
@@ -50,71 +49,6 @@
 - **Typed prompts follow the format settings again**: "Remove the spaces" and "Remove the last comma" apply as you type ([#7](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/7))
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/wiki/Changelog) on the wiki.
-
----
-
-## 🗺️ Roadmap
-
-### v0.4.0: Long Tags & Card Previews *(complete)*
-- Tag height follows its content after page load ✅
-- Firefox fix style compiled ✅
-- Thumbnails and fallback previews on panel cards ✅
-- LoRA alias recognized ✅
-- Format settings applied to typed prompts ✅
-
-### v0.3.5: LoRA Toggle Fix *(complete)*
-- LoRA activation text removed on toggle-off ✅
-
-### v0.3.4 — Responsiveness Fix *(complete)*
-- Blocking routes moved off the event loop ✅
-- Timeout on the remote version check ✅
-- OpenAI credentials isolated per request ✅
-- `formatWeight()` prompt corruption fixed ✅
-
-### v0.3.3 — Drag Fix *(complete)*
-- Fixed selection-box interference during Sortable drag ✅
-
-### v0.3.2 — Stability Patch *(complete)*
-- Better issue detection for BREAK / AND interactions ✅
-- BREAK / AND move behavior fixed in visual mode ✅
-- Quick actions preserved in separator mode ✅
-
-### v0.1.0 — Forge Neo Baseline *(complete)*
-- Full compatibility with Forge Neo ✅
-
-### v0.1.1 — UX Improvement Batch *(complete)*
-- Extra-networks crash fix ✅
-- Consistent weight decimal format ✅
-- Clean LoRA token removal ✅
-
-### v0.1.2 — Bug Fixes *(complete)*
-- Startup flash / double-render fix ✅
-- LoRA tag blinking fix on load ✅
-
-### v0.2.0 — Quality Presets *(complete)*
-- Quality tag templates per model family (Pony, NoobAI, Illustrious, SDXL, SD 1.5, Flux.1) ✅
-- CivitAI checkpoint detection with SHA-256 ✅
-- Custom presets matched by filename with auto-insert ✅
-- Auto-inject on model switch ✅
-- CivitAI API key in Forge Settings ✅
-
-### v0.3.0 — UX Features *(complete)*
-- BREAK / AND visual separator in the tag area ✅
-- Export / import favorites list ✅
-
-### v0.3.1 — UX Patch *(complete)*
-- Prompt Format toggle for BREAK / AND visual separator ✅
-- BREAK / AND drag and quick delete behavior preserved in separator mode ✅
-
-### v0.5.0 — Translation Security *(planned)*
-- Secure storage for translation API credentials
-
-### v1.0.0 — First Stable Release *(planned)*
-- All known regressions resolved
-- Full Forge Neo compatibility guarantee
-
-### vNext — Codebase Refactor *(planned)*
-- Rename internal identifiers from the original physton naming to `paio-neo`
 
 ---
 
