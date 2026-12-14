@@ -6,15 +6,16 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Version](https://img.shields.io/badge/Version-0.4.1-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-all-in-one-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/stargazers)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
-> ⚠️ **This is a fork.** All core functionality was created by [Physton](https://github.com/Physton) in the original [sd-webui-prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one). This Neo fork exists solely to maintain compatibility with Forge Neo and to apply community-reported UX fixes that were never merged upstream. If you are not running Forge Neo, **please use the original extension instead**.
+> ⚠️ **This is a fork.** All core functionality was created by [Physton](https://github.com/Physton) in the original [sd-webui-prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one). This Neo fork exists to keep the extension working on Forge Neo and reForge and to apply community-reported UX fixes that were never merged upstream. If you run neither, **please use the original extension instead**.
 
 ---
 
@@ -242,9 +243,9 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-pro
 
 ## 📦 Installation
 
-### For Forge Neo
+### For Forge Neo and reForge
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Navigate to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo`
 4. Click **Install** and reload WebUI
@@ -252,9 +253,10 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-pro
 ### Requirements
 
 - ✅ [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+- ✅ [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Gradio 6)
 - ✅ Python 3.10+
 
-> ⚠️ **Not using Forge Neo?** Use the [original physton extension](https://github.com/Physton/sd-webui-prompt-all-in-one) instead. This fork will not work correctly on Automatic1111 or Forge Classic.
+> ⚠️ **Not using Forge Neo or reForge?** Use the [original physton extension](https://github.com/Physton/sd-webui-prompt-all-in-one) instead. This fork will not work correctly on Automatic1111 or Forge Classic.
 
 ---
 
