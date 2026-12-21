@@ -354,7 +354,7 @@ export default {
             // placeholder in turn, skipping any URL that already failed to load.
             const failed = item._failedPreviews || []
             return [item.thumbnail, item.preview, item.civitai_info?.images?.[0], NO_PREVIEW_URL]
-                .find(url => url && !failed.includes(url)) || NO_PREVIEW_SVG
+                .find(url => url && !common.isVideoUrl(url) && !failed.includes(url)) || NO_PREVIEW_SVG
         },
         getGroupTagExtraNetworkStyle(data) {
             let indexes = this._groupTagsExtraNetworkTagsIndexes(data)

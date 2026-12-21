@@ -95,6 +95,8 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-pro
 - **LoRA / LyCORIS / Textual Inversion detection** — recognized tokens are highlighted with distinct colors
 - **Existence check** — missing LoRA/embedding names are flagged visually
 - **Popup info panel** — hover a LoRA tag to see its metadata, preview image, and trained keywords
+- **Video previews** - `.mp4` and `.webm` previews (Forge Neo) show a still frame on the cards and play in the popup ⭐
+- **ComfyUI LoRA Manager metadata** - reads the `.metadata.json` files next to your models for the model name, base model, trigger words and description ⭐
 - **No residual space after LoRA tokens** ⭐
 - **Fixed extra-networks crash on concurrent load** ⭐
 

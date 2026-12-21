@@ -89,10 +89,57 @@ class ThumbnailTest(unittest.TestCase):
         self.assertIsNone(thumbnail.get_thumbnail_url(None))
         self.assertIsNone(thumbnail.get_thumbnail_url('./sd_extra_networks/cover-images?filename=model.safetensors'))
         self.assertIsNone(thumbnail.get_thumbnail_url('./file=html/card-no-preview.png'))
-        for name in ('anim.gif', 'clip.mp4'):
-            path = os.path.join(self.directory.name, name)
-            open(path, 'wb').close()
-            self.assertIsNone(thumbnail.get_thumbnail_url(preview_url(path)))
+        path = os.path.join(self.directory.name, 'anim.gif')
+        open(path, 'wb').close()
+        self.assertIsNone(thumbnail.get_thumbnail_url(preview_url(path)))
+
+    def make_video(self, name, codec, container_format):
+        try:
+            import av
+            import numpy
+        except ImportError:
+            self.skipTest('PyAV is not installed')
+        path = os.path.join(self.directory.name, name)
+        with av.open(path, 'w', format=container_format) as container:
+            stream = container.add_stream(codec, rate=24)
+            stream.width, stream.height, stream.pix_fmt = 320, 400, 'yuv420p'
+            for index in range(48):
+                frame = numpy.zeros((400, 320, 3), numpy.uint8)
+                frame[:] = (220, 30, 30) if index < 24 else (30, 60, 220)
+                for packet in stream.encode(av.VideoFrame.from_ndarray(frame, format='rgb24')):
+                    container.mux(packet)
+            for packet in stream.encode():
+                container.mux(packet)
+        return path
+
+    def assert_middle_frame_thumbnail(self, path):
+        file = thumbnail.get_thumbnail_file(self.key_for(path))
+        with Image.open(file) as image:
+            self.assertEqual(image.format, 'WEBP')
+            self.assertEqual(image.size, (256, 320))
+            red, green, blue = image.convert('RGB').getpixel((128, 160))
+            self.assertGreater(blue, 150)
+            self.assertLess(red, 80)
+
+    def test_video_preview_uses_middle_frame(self):
+        self.assert_middle_frame_thumbnail(self.make_video('clip \u00e9.mp4', 'h264', 'mp4'))
+        self.assert_middle_frame_thumbnail(self.make_video('clip.webm', 'libvpx-vp9', 'webm'))
+
+    def test_video_preview_falls_back_to_opencv(self):
+        path = self.make_video('opencv.mp4', 'h264', 'mp4')
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest('OpenCV is not installed')
+        sys.modules['av'] = None
+        self.addCleanup(sys.modules.pop, 'av')
+        self.assert_middle_frame_thumbnail(path)
+
+    def test_broken_video_has_no_fallback(self):
+        path = os.path.join(self.directory.name, 'broken.mp4')
+        with open(path, 'wb') as file:
+            file.write(b'not a video')
+        self.assertIsNone(thumbnail.get_thumbnail_file(self.key_for(path)))
 
     def test_prunes_only_old_cache_files(self):
         os.makedirs(thumbnail.CACHE_DIR)

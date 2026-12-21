@@ -7,7 +7,9 @@
          v-show="isShow"
          :style="style">
         <div class="popup-main">
-            <img class="info-preview" v-if="data.preview" :src="data.preview" @load="reposition"/>
+            <video class="info-preview" v-if="data.preview && isVideoUrl(data.preview)" :src="data.preview"
+                   autoplay loop muted playsinline @loadeddata="reposition"></video>
+            <img class="info-preview" v-else-if="data.preview" :src="data.preview" @load="reposition"/>
             <div class="info-raws">
                 <div class="info-raw">
                     <div class="raw-name">{{ getLang('model_name') }}</div>
@@ -90,6 +92,9 @@ export default {
         window.removeEventListener('resize', this.onViewportChange)
     },
     methods: {
+        isVideoUrl(url) {
+            return common.isVideoUrl(url)
+        },
         show(e, name, useCallback, showCheckpoints = false, from = 'tags') {
             this.mouseIn = false
             this.eMouseIn = true

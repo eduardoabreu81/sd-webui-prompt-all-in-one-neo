@@ -10,8 +10,10 @@ from PIL import Image, ImageOps
 
 # Cards are 100x120 and use object-fit: cover, so 256 stays sharp on 2x displays.
 THUMBNAIL_SHORT_SIDE = 256
-# GIF and video previews are left out so that they keep their original behavior.
+# GIF previews are left out so that they keep their animation.
 THUMBNAIL_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp', '.avif', '.jxl', '.heif'}
+# Video previews (Forge Neo accepts them) get a still frame, since the cards use <img>.
+VIDEO_EXTENSIONS = {'.mp4', '.webm'}
 CACHE_MAX_AGE = 30 * 24 * 60 * 60
 CACHE_DIR = os.path.join(tempfile.gettempdir(), 'sd-webui-prompt-all-in-one-neo-thumbnails')
 
@@ -32,7 +34,7 @@ def _get_preview_source(preview):
 
 def get_thumbnail_url(preview):
     source = _get_preview_source(preview)
-    if not source or os.path.splitext(source)[1].lower() not in THUMBNAIL_EXTENSIONS:
+    if not source or os.path.splitext(source)[1].lower() not in THUMBNAIL_EXTENSIONS | VIDEO_EXTENSIONS:
         return None
     try:
         stat = os.stat(source)
@@ -56,14 +58,74 @@ def get_thumbnail_file(key):
         except OSError:
             pass
         return cache_path
-    return cache_path if _generate_thumbnail(source, cache_path) else source
+    if _generate_thumbnail(source, cache_path):
+        return cache_path
+    # A video cannot be shown in an <img>, so let the card fall back to the next image.
+    return None if _is_video(source) else source
+
+
+def _is_video(path):
+    return os.path.splitext(path)[1].lower() in VIDEO_EXTENSIONS
+
+
+def _extract_video_frame(path):
+    # PyAV ships with Forge Neo and opens paths with non-ASCII characters on Windows;
+    # OpenCV is the fallback (frame extraction based on PR #9 by jobobby04).
+    try:
+        import av
+    except ImportError:
+        av = None
+    if av is not None:
+        with av.open(path) as container:
+            stream = container.streams.video[0]
+            middle = None
+            if stream.duration and stream.time_base:
+                middle = (stream.start_time or 0) + stream.duration // 2
+            elif container.duration and stream.time_base:
+                middle = int(container.duration / 2 / av.time_base / stream.time_base)
+            if middle:
+                try:
+                    # Lands on the keyframe before the middle; decode forward from there.
+                    container.seek(middle, stream=stream)
+                except av.error.FFmpegError:
+                    container.seek(0)
+            last = None
+            for frame in container.decode(stream):
+                last = frame
+                if not middle or frame.pts is None or frame.pts >= middle:
+                    break
+            return last.to_image() if last is not None else None
+
+    import cv2
+    capture = cv2.VideoCapture(path)
+    try:
+        if not capture.isOpened():
+            return None
+        total_frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        if total_frames > 1:
+            capture.set(cv2.CAP_PROP_POS_FRAMES, total_frames // 2)
+        ok, frame = capture.read()
+        if not ok:
+            return None
+        return Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    finally:
+        capture.release()
+
+
+def _open_source(source):
+    if _is_video(source):
+        image = _extract_video_frame(source)
+        if image is None:
+            raise ValueError('no video frame could be read')
+        return image
+    return Image.open(source)
 
 
 def _generate_thumbnail(source, cache_path):
     temp_path = None
     try:
         os.makedirs(CACHE_DIR, exist_ok=True)
-        with Image.open(source) as original:
+        with _open_source(source) as original:
             if getattr(original, 'is_animated', False):
                 return False
             image = ImageOps.exif_transpose(original)

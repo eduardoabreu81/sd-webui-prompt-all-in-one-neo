@@ -3,6 +3,10 @@ import globals from "../../globals";
 import tinycolor from "tinycolor2";
 
 export default {
+    // Forge Neo accepts .mp4 and .webm previews, which an <img> cannot show.
+    isVideoUrl(url) {
+        return typeof url === 'string' && /\.(mp4|webm)($|[?&#])/i.test(url)
+    },
     // loraRegex: /^\<lora:\s*([^\:]+)\s*(:)?\s*(\-?[0-9\.]+)?\>$/,
     // lora加上metadata 描述词
     loraRegex: /^\<lora:\s*([^\:]+)\s*(:)?\s*(\-?[0-9\.]+)?([^\>]+)?\>/,
