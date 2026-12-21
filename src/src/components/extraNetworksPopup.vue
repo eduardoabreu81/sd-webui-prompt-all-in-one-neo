@@ -156,25 +156,46 @@ export default {
                 this.reposition()
             })
         },
+        // The area the popup must leave free: the tag, plus the toolbar (weight, brackets,
+        // delete...) that a prompt tag shows above itself on hover.
+        getAvoidRect() {
+            const rects = [this.e.getBoundingClientRect()]
+            const main = this.e.closest ? this.e.closest('.prompt-tag-main') : null
+            if (main) {
+                rects.push(main.getBoundingClientRect())
+                const toolbar = main.querySelector('.btn-tag-extend')
+                if (toolbar && toolbar.offsetParent !== null) rects.push(toolbar.getBoundingClientRect())
+            }
+            return {
+                top: Math.min(...rects.map(rect => rect.top)),
+                bottom: Math.max(...rects.map(rect => rect.bottom)),
+            }
+        },
         // The popup is position: fixed, so it is placed in viewport coordinates.
         // The preview has a fixed size (CSS), so the popup does not change size when the image loads.
+        // It never covers the tag or its toolbar: it opens below, or above when it only fits there,
+        // and when it fits on neither side it takes the larger one and scrolls inside.
         reposition() {
             const popup = this.$refs.extraNetworks
             if (!this.isShow || !popup || !this.e || !this.e.isConnected) return
             const margin = 8
             const gap = 4
+            const minHeight = 120
             const eRect = this.e.getBoundingClientRect()
-            const rect = popup.getBoundingClientRect()
+            const avoid = this.getAvoidRect()
+            // scrollHeight is the full content height, even while a max-height clips it
+            const width = popup.offsetWidth
+            const height = popup.scrollHeight
             let left = eRect.left
-            if (left + rect.width > window.innerWidth - margin) left = window.innerWidth - rect.width - margin
+            if (left + width > window.innerWidth - margin) left = window.innerWidth - width - margin
             left = Math.max(margin, left)
-            let top = eRect.bottom + gap
-            if (top + rect.height > window.innerHeight - margin) {
-                // Not enough room below: open above the element, or pin to the bottom edge
-                const above = eRect.top - gap - rect.height
-                top = above >= margin ? above : Math.max(margin, window.innerHeight - rect.height - margin)
-            }
-            this.style = {top: top + 'px', left: left + 'px'}
+            const roomBelow = window.innerHeight - margin - (avoid.bottom + gap)
+            const roomAbove = avoid.top - gap - margin
+            const below = height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove)
+            const maxHeight = Math.max(minHeight, below ? roomBelow : roomAbove)
+            const shown = Math.min(height, maxHeight)
+            const top = below ? avoid.bottom + gap : avoid.top - gap - shown
+            this.style = {top: top + 'px', left: left + 'px', maxHeight: maxHeight + 'px'}
         },
         onViewportChange(event) {
             if (!this.isShow) return
