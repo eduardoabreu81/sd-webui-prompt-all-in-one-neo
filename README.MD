@@ -7,7 +7,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
-[![Version](https://img.shields.io/badge/Version-0.4.2-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
+[![Version](https://img.shields.io/badge/Version-0.5.0-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-all-in-one-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/stargazers)
 
@@ -34,27 +34,11 @@
 
 ## 🆕 What's New
 
-### v0.4.2 - LoRA Info Popup Fix
+### v0.5.0 - Video Previews and LoRA Manager Metadata
 
-- **The LoRA info popup opens next to the LoRA** - when the page was scrolled, the popup you get by hovering a LoRA tag or card showed up out of place. It now opens right under the LoRA, or above it when there is no room below, and stays inside the window
-- **Steady preview** - the preview in the popup has a fixed size, so a wide preview no longer stretches the popup and the popup no longer jumps when the image finishes loading
-- **Trigger words easier to click** - the popup stays open while the mouse moves from the LoRA into it
-- **LoRA card thumbnails fill the card** - in the Extra Networks tab of the tag panel
-- Based on a fix in the fork by [@tenfour2525104](https://github.com/tenfour2525104), thanks!
-
-### v0.4.1 - reForge Support
-
-- **Runs on reForge (Gradio 6)** - the tag panels show up under the prompts again, in txt2img and img2img; before, they ended up at the bottom of the page. Forge Neo is unchanged
-
-### v0.4.0: Long Tags & Card Previews
-
-> Long tags stay inside their box, and the Extra Networks panel loads faster.
-
-- **Long tags no longer spill over the panel**: a paragraph wrapped in weight brackets, restored when the page loads, used to overflow its tag and cover the buttons below until you loaded it again from the history. Its box now grows with the text ([#11](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/11))
-- **"Temporary fix for issues caused by css in Firefox" works again**: long tags stay inside their box and end in "…" instead of running off the screen on one line ([#11](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/11))
-- **Lighter Extra Networks cards**: cards show small thumbnails instead of full-size previews, and a card whose image fails falls back to the local preview, the Civitai image or a placeholder instead of a broken image
-- **LoRAs inserted by Forge are recognized**: a LoRA added from its card under its alias is highlighted like any other LoRA
-- **Typed prompts follow the format settings again**: "Remove the spaces" and "Remove the last comma" apply as you type ([#7](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/7))
+- **Video previews on the cards** - LoRAs with an `.mp4` or `.webm` preview (Forge Neo accepts them) now show a still frame from the middle of the video on the Extra Networks cards, and the info popup plays the video. Before, these cards fell back to the Civitai image or the placeholder ([#13](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/13)), thanks to [@jobobby04](https://github.com/jobobby04), whose frame extraction from [#9](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/pull/9) this is based on
+- **ComfyUI LoRA Manager metadata** - the info popup reads the `.metadata.json` files that [ComfyUI LoRA Manager](https://github.com/willmiao/ComfyUI-Lora-Manager) saves next to your models: model name, base model, trigger words, description and Civitai link. A name or detail you edited there wins over `.civitai.info`, which fills what is missing ([#14](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/14)), thanks to [@jobobby04](https://github.com/jobobby04) for the request
+- **Model info with accents** - `.civitai.info` files with accented or non-Latin text are read correctly on Windows
 
 Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/wiki/Changelog) on the wiki.
 
