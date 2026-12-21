@@ -7,7 +7,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
-[![Version](https://img.shields.io/badge/Version-0.5.0-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
+[![Version](https://img.shields.io/badge/Version-0.5.1-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-all-in-one-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/stargazers)
 
@@ -33,6 +33,10 @@
 ---
 
 ## 🆕 What's New
+
+### v0.5.1 - LoRA Popup Stays Clear of the Tag
+
+- **The LoRA info popup no longer covers the tag** - with a LoRA that has many trigger words, the popup could open right on top of its tag or of the toolbar above it (weight, brackets, delete), so the tag could not be edited or deleted. It now keeps clear of both: it opens below the tag, or above when it only fits there, and when it fits on neither side it takes the larger one and the trigger words scroll inside the popup
 
 ### v0.5.0 - Video Previews and LoRA Manager Metadata
 
