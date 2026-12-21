@@ -7,7 +7,7 @@
          v-show="isShow"
          :style="style">
         <div class="popup-main">
-            <img class="info-preview" v-if="data.preview" :src="data.preview" :style="previewStyle" @load="onPreviewLoad"/>
+            <img class="info-preview" v-if="data.preview" :src="data.preview" @load="reposition"/>
             <div class="info-raws">
                 <div class="info-raw">
                     <div class="raw-name">{{ getLang('model_name') }}</div>
@@ -76,13 +76,18 @@ export default {
             from: 'tags',
             data: {},
             style: {},
-            previewStyle: {},
             mouseIn: false,
             eMouseIn: false,
         }
     },
     computed: {},
     mounted() {
+        window.addEventListener('scroll', this.onViewportChange, true)
+        window.addEventListener('resize', this.onViewportChange)
+    },
+    beforeUnmount() {
+        window.removeEventListener('scroll', this.onViewportChange, true)
+        window.removeEventListener('resize', this.onViewportChange)
     },
     methods: {
         show(e, name, useCallback, showCheckpoints = false, from = 'tags') {
@@ -95,7 +100,6 @@ export default {
             this.from = from
             this.data = {}
             this.style = {}
-            this.previewStyle = {}
             let data
             name = name.toLowerCase()
             for (let extraNetwork of this.extraNetworks) {
@@ -144,35 +148,45 @@ export default {
             this.data.modelId = data.civitai_info && data.civitai_info.modelId ? data.civitai_info.modelId : ''
             this.data.civitaiUrl = this.data.modelId ? this.getCivitaiUrl(this.data.modelId) : ''
             this.$nextTick(() => {
-                const eRect = e.getBoundingClientRect()
-                this.style.top = (eRect.top + e.offsetHeight + 4) + 'px'
-                this.style.left = eRect.left + 'px'
-                if (this.data.preview) {
-                    this.previewStyle = {
-                        width: 'auto',
-                        height: this.$refs.extraNetworks.offsetHeight + 'px',
-                    }
-                }
-                this.$nextTick(() => {
-                    this.onPreviewLoad()
-                })
+                this.reposition()
             })
         },
-        onPreviewLoad() {
-            const rect = this.$refs.extraNetworks.getBoundingClientRect()
-            if (rect.right > window.innerWidth) {
-                this.style.left = (window.innerWidth - rect.width - 10) + 'px'
+        // The popup is position: fixed, so it is placed in viewport coordinates.
+        // The preview has a fixed size (CSS), so the popup does not change size when the image loads.
+        reposition() {
+            const popup = this.$refs.extraNetworks
+            if (!this.isShow || !popup || !this.e || !this.e.isConnected) return
+            const margin = 8
+            const gap = 4
+            const eRect = this.e.getBoundingClientRect()
+            const rect = popup.getBoundingClientRect()
+            let left = eRect.left
+            if (left + rect.width > window.innerWidth - margin) left = window.innerWidth - rect.width - margin
+            left = Math.max(margin, left)
+            let top = eRect.bottom + gap
+            if (top + rect.height > window.innerHeight - margin) {
+                // Not enough room below: open above the element, or pin to the bottom edge
+                const above = eRect.top - gap - rect.height
+                top = above >= margin ? above : Math.max(margin, window.innerHeight - rect.height - margin)
             }
+            this.style = {top: top + 'px', left: left + 'px'}
+        },
+        onViewportChange(event) {
+            if (!this.isShow) return
+            // Scrolling inside the popup itself does not move it
+            if (event && event.target instanceof Node && this.$refs.extraNetworks && this.$refs.extraNetworks.contains(event.target)) return
+            this.reposition()
         },
         _hide() {
             if (!this.isShow) return
             if (this.hideTimer) clearTimeout(this.hideTimer)
+            // A short delay lets the mouse cross the gap between the element and the popup
             this.hideTimer = setTimeout(() => {
                 this.hideTimer = null
                 if (!this.mouseIn && !this.eMouseIn) {
                     this.isShow = false
                 }
-            }, 10)
+            }, 150)
         },
         hide() {
             this.eMouseIn = false

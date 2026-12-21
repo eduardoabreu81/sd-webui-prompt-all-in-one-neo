@@ -1063,6 +1063,9 @@
     --pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-object-fit: cover;
     --pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-width: 100%;
     --pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-height: 100%;
+    --pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-top: 0;
+    --pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-left: 0;
+    --pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-display: block;
 
     // .physton-prompt .prompt-tags .group-tabs .group-body .group-main .sub-group-main .group-extra-network .extra-network-name
     --pp-pt-gt-gb-gm-sgm-gen-extraNetworkName-position: absolute;
@@ -2177,7 +2180,7 @@
 
     // .physton-prompt-extra-networks-popup
     --ppenp-display: block;
-    --ppenp-position: absolute;
+    --ppenp-position: fixed;
     --ppenp-top: 0;
     --ppenp-left: 0;
     --ppenp-z-index: 999;
@@ -2185,6 +2188,8 @@
     --ppenp-border-radius: 6px;
     --ppenp-color: #fff;
     --ppenp-overflow: hidden;
+    --ppenp-overflow-y: auto;
+    --ppenp-max-height: calc(100vh - 16px);
     --ppenp-box-shadow: 0 0 4px 1px #ffffffa6;
     --ppenp-box-sizing: border-box;
     --ppenp-border: 1px solid #ccc;
@@ -2195,8 +2200,10 @@
     --ppenp-popupMain-align-items: flex-start;
 
     // .physton-prompt-extra-networks-popup .popup-main .info-preview
-    --ppenp-pm-infoPreview-width: 0;
-    --ppenp-pm-infoPreview-height: 0;
+    --ppenp-pm-infoPreview-width: 210px;
+    --ppenp-pm-infoPreview-height: 252px;
+    --ppenp-pm-infoPreview-flex-shrink: 0;
+    --ppenp-pm-infoPreview-object-fit: cover;
     --ppenp-pm-infoPreview-display: block;
 
     // .physton-prompt-extra-networks-popup .popup-main .info-raws
@@ -3678,6 +3685,9 @@
                                 object-fit: var(--pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-object-fit);
                                 width: var(--pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-width);
                                 height: var(--pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-height);
+                                top: var(--pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-top);
+                                left: var(--pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-left);
+                                display: var(--pp-pt-gt-gb-gm-sgm-gen-extraNetworkPreview-display);
                             }
 
                             .extra-network-name {
@@ -5063,6 +5073,8 @@
     border-radius: var(--ppenp-border-radius);
     color: var(--ppenp-color);
     overflow: var(--ppenp-overflow);
+    overflow-y: var(--ppenp-overflow-y);
+    max-height: var(--ppenp-max-height);
     box-shadow: var(--ppenp-box-shadow);
     box-sizing: var(--ppenp-box-sizing);
     border: var(--ppenp-border);
@@ -5076,6 +5088,8 @@
             width: var(--ppenp-pm-infoPreview-width);
             height: var(--ppenp-pm-infoPreview-height);
             display: var(--ppenp-pm-infoPreview-display);
+            flex-shrink: var(--ppenp-pm-infoPreview-flex-shrink);
+            object-fit: var(--ppenp-pm-infoPreview-object-fit);
         }
 
         .info-raws {
