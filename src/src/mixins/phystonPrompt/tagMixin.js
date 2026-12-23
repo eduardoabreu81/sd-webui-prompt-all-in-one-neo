@@ -469,7 +469,11 @@ export default {
                     this._setTag(tag)
                 }
             }  else {
-                if (this.autoKeepWeightZero) {
+                if ((tag.isLora || tag.isLyco) && !common.getWeightNumRegex(value).test(value)) {
+                    // The WebUI loads a LoRA without a number at full strength
+                    tag.value = common.addLoraWeightNum(value, weightNum)
+                    if (localValue !== '') tag.localValue = common.addLoraWeightNum(localValue, weightNum)
+                } else if (this.autoKeepWeightZero || tag.isLora || tag.isLyco) {
                     // 保留权重数
                     tag.value = common.replaceWeightNum(value, weightNum)
                     if (localValue !== '') tag.localValue = common.replaceWeightNum(tag.localValue, weightNum)

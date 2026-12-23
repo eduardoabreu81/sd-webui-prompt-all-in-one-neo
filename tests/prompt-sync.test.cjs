@@ -365,3 +365,26 @@ test('text after a colon is not a weight', () => {
         assert.equal(prompt.textarea.value, expected)
     }
 })
+
+test('weight 0 is always written on a LoRA, since no number means full strength', () => {
+    for (const [text, expected] of [
+        ['<lora:name:0.8>', '<lora:name:0>'],
+        ['<lora:name>', '<lora:name:0>'],
+        ['<lyco:name:0.8>', '<lyco:name:0>'],
+        ['<lora:name:lbw=FACE>', '<lora:name:0:lbw=FACE>'],
+        ['(cat:0.8)', '(cat)'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true, autoKeepWeightZero: false})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        const id = prompt.tags[0].id
+        prompt.onTagWeightNumChange(id, 0)
+        assert.equal(prompt.textarea.value, expected)
+        prompt._onTextareaChange(true)
+        if (text.startsWith('<')) {
+            assert.equal(prompt.tags[0].weightNum, 0)
+            prompt.onTagWeightNumChange(prompt.tags[0].id, 0.3)
+            assert.equal(prompt.textarea.value, expected.replace(':0', ':0.3'))
+        }
+    }
+})
