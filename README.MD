@@ -57,7 +57,7 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-pro
 - **Intuitive tag interface** — displays prompt tokens as individual styled chips with bilingual (source ↔ translated) comparison
 - **Drag to reorder** — rearrange tags by dragging without retyping
 - **One-click weight adjustment** — increase or decrease tag weight with `(` `)` brackets; configurable step size
-- **Consistent weight format** — integer weights always display with one decimal place (e.g. `1.0`), preventing input-field layout shifts ⭐
+- **Numbers stay as you typed them** — prompt scheduling such as `[cat:dog:5]` is never rewritten ⭐
 - **NovelAI symbol mode** — switch between `()` and `{}` weight notation
 - **Disable/enable tags** without deleting them
 - **One-click delete** per tag or via batch box-select

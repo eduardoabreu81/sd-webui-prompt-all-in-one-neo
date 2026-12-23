@@ -276,3 +276,37 @@ test('externally imported blacklisted tags are still removed from the prompt', (
     prompt._onTextareaChange(true)
     assert.equal(prompt.textarea.value, 'blue eyes')
 })
+
+test('numbers typed in the prompt are never rewritten', () => {
+    // The WebUI reads [a:b:5] as step 5 and [a:b:5.0] as 500% of the steps.
+    for (const text of [
+        '[cat:dog:5]', '[cat:dog:1.0]', '[cat:dog:0.5]', '[cat:dog:0.50]', '[cat:5]', '[cat::5]',
+        '(cat:1)', '(cat:1.0)', '(cat:1.7)', '(cat:2.5)', '<lora:model_name:1>', '<lora:model_name:0.80>',
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.onTextareaInput({isTrusted: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        assert.equal(prompt.textarea.value, text)
+        prompt.updateTags()
+        assert.equal(prompt.textarea.value, text)
+    }
+})
+
+test('changing the weight in the panel still writes the new number', () => {
+    for (const [text, weight, expected] of [
+        ['(cat:1.2)', 1.7, '(cat:1.7)'],
+        ['(cat:1.2)', 2, '(cat:2)'],
+        ['(cat:1.0)', 1.1, '(cat:1.1)'],
+        ['cat', 1.3, '(cat:1.3)'],
+        ['cat', 2, '(cat:2)'],
+        ['<lora:model_name:1>', 0.8, '<lora:model_name:0.8>'],
+        ['[cat:dog:5]', 6, '[cat:dog:6]'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, weight)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})

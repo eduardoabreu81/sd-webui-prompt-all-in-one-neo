@@ -1005,9 +1005,9 @@ export default {
 
                     if (tag.weightNum > 0 || tag.weightNum < 0) {
                         tag.weightNum = Number(parseFloat(tag.weightNum).toFixed(6))
-                        tag.value = tag.value.replace(common.weightNumRegex, '$1:' + common.formatWeight(tag.weightNum))
+                        tag.value = common.replaceWeightNum(tag.value, tag.weightNum)
                         if (tag.localValue !== '') {
-                            tag.localValue = tag.localValue.replace(common.weightNumRegex, '$1:' + common.formatWeight(tag.weightNum))
+                            tag.localValue = common.replaceWeightNum(tag.localValue, tag.weightNum)
                         }
                     }
                     if (tag.disabled && !ignoreDisabled) return
