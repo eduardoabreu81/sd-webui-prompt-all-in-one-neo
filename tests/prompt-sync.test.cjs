@@ -310,3 +310,58 @@ test('changing the weight in the panel still writes the new number', () => {
         assert.equal(prompt.textarea.value, expected)
     }
 })
+
+test('a LoRA weight is read and written when more parameters follow it', () => {
+    for (const [text, read, expected] of [
+        ['<lora:name:0.8>', 0.8, '<lora:name:0.5>'],
+        ['<lora:name:0.8:lbw=FACE>', 0.8, '<lora:name:0.5:lbw=FACE>'],
+        ['<lora:name:0.8:lbw=1,0,0,1>', 0.8, '<lora:name:0.5:lbw=1,0,0,1>'],
+        ['<lora:name:0.8:1,0,0,1>', 0.8, '<lora:name:0.5:1,0,0,1>'],
+        ['<lora:name:0.8:te=0.4:unet=0.6>', 0.8, '<lora:name:0.5:te=0.4:unet=0.6>'],
+        ['<lora:name:0.8:0.6>', 0.6, '<lora:name:0.8:0.5>'],
+        ['<lyco:name:-0.8:lbw=FACE>', -0.8, '<lyco:name:0.5:lbw=FACE>'],
+        ['<lora:name>', 1, '<lora:name:0.5>'],
+        ['<lora:123>', 1, '<lora:123:0.5>'],
+        ['<lora:name:lbw=FACE>', 1, '<lora:name:0.5:lbw=FACE>'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.onTextareaInput({isTrusted: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        assert.equal(prompt.textarea.value, text)
+        assert.equal(prompt.tags[0].weightNum, read, text)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, 0.5)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})
+
+test('weights 1 and 0 keep the parameters that follow a LoRA weight', () => {
+    for (const [text, weight, expected] of [
+        ['<lora:name:0.8>', 1, '<lora:name>'],
+        ['<lora:name:0.8:lbw=FACE>', 1, '<lora:name:1:lbw=FACE>'],
+        ['<lora:name:0.8:lbw=FACE>', 0, '<lora:name:0:lbw=FACE>'],
+        ['<lora:name:0.8:0.6>', 1, '<lora:name:0.8:1>'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true, autoKeepWeightOne: false, autoKeepWeightZero: false})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, weight)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})
+
+test('text after a colon is not a weight', () => {
+    for (const [text, expected] of [
+        ['subject: 1girl', '(subject: 1girl:0.5)'],
+        ['at left: 2girls', '(at left: 2girls:0.5)'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.onTextareaInput({isTrusted: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        assert.equal(prompt.textarea.value, text)
+        assert.equal(prompt.tags[0].weightNum, 1)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, 0.5)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})

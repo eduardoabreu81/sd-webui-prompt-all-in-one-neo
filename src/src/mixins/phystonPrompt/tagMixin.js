@@ -432,14 +432,17 @@ export default {
                         // 不移除括号
                     }
                     // 移除权重数
-                    value = value.replace(common.weightNumRegex, '$1')
-                    if (localValue !== '') localValue = localValue.replace(common.weightNumRegex, '$1')
+                    value = common.removeWeightNum(value, weightNum)
+                    if (localValue !== '') localValue = common.removeWeightNum(localValue, weightNum)
                 } else {
                     // 如果原来没有权重数，那么就加上权重数
-                    if (!common.weightNumRegex.test(value)) {
+                    if (!common.getWeightNumRegex(value).test(value)) {
                         // 如果原来有括号，就要加到括号内
                         let bracket = common.hasBrackets(value)
-                        if (bracket) {
+                        if (tag.isLora || tag.isLyco) {
+                            value = common.addLoraWeightNum(value, weightNum)
+                            if (localValue !== '') localValue = common.addLoraWeightNum(localValue, weightNum)
+                        } else if (bracket) {
                             value = common.setLayers(value, 1, bracket[0], bracket[1], ':' + common.formatWeight(weightNum))
                             if (localValue !== '') localValue = common.setLayers(localValue, 1, bracket[0], bracket[1], ':' + common.formatWeight(weightNum))
                         } else {
@@ -468,12 +471,12 @@ export default {
             }  else {
                 if (this.autoKeepWeightZero) {
                     // 保留权重数
-                    tag.value = value.replace(common.weightNumRegex, '$1:0')
-                    if (localValue !== '') tag.localValue = tag.localValue.replace(common.weightNumRegex, '$1:0')
+                    tag.value = common.replaceWeightNum(value, weightNum)
+                    if (localValue !== '') tag.localValue = common.replaceWeightNum(tag.localValue, weightNum)
                 } else {
                     // 移除权重数
-                    tag.value = value.replace(common.weightNumRegex, '$1')
-                    if (localValue !== '') tag.localValue = tag.localValue.replace(common.weightNumRegex, '$1')
+                    tag.value = common.removeWeightNum(value, weightNum)
+                    if (localValue !== '') tag.localValue = common.removeWeightNum(tag.localValue, weightNum)
                 }
             }
             tag.weightNum = weightNum
