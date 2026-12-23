@@ -861,22 +861,31 @@ export default {
             setTimeout(() => {
                 this.onTextareaChange()
 
-                let oldValue = this.textarea.value
-                setInterval(() => {
-                    if (this.autoLoadWebuiPrompt) {
-                        let newValue = this.textarea.value
-                        if (oldValue === newValue) return
-                        // 如果焦点在 textarea 上，就不要触发 onTextareaChange 了
-                        if (document.activeElement === this.textarea) return
-                        oldValue = newValue
-                        this.onTextareaChange(true)
-                    }
-                }, 500)
+                this.polledValue = this.textarea.value
+                setInterval(() => this._pollTextarea(), 500)
                 // this.textarea.removeEventListener('change', this.onTextareaChange)
                 // this.textarea.addEventListener('change', this.onTextareaChange)
                 // this.textarea.removeEventListener('blur', this.onTextareaChange)
                 // this.textarea.addEventListener('blur', this.onTextareaChange)
             }, 300)
+        },
+        _pollTextarea() {
+            if (!this.autoLoadWebuiPrompt) return
+            const value = this.textarea.value
+            if (this.polledValue === value) return
+            // 如果焦点在 textarea 上，就不要触发 onTextareaChange 了
+            if (document.activeElement === this.textarea) return
+            // The autocomplete popup closes a moment after the textarea loses focus.
+            // Keep the change pending until then, or the tags would miss it.
+            if (this._isAutocompleteOpen()) return
+            this.polledValue = value
+            this.onTextareaChange(true)
+        },
+        _isAutocompleteOpen() {
+            const container = this.textarea.parentElement
+            const popup = container.getElementsByClassName('autocompleteParent')[0]
+                || container.getElementsByClassName('autocompleteResults')[0]
+            return !!popup && popup.style.display !== 'none'
         },
         onTextareaInput(event) {
             // Only real keyboard/paste input is trusted. Forge's updateInput() dispatches
@@ -891,15 +900,7 @@ export default {
         },
         _onTextareaChange(event) {
             console.log('onTextareaChange', event)
-            const autocompleteParent = this.textarea.parentElement.getElementsByClassName('autocompleteParent')
-            if (autocompleteParent.length) {
-                if (autocompleteParent[0].style.display !== 'none') return
-            } else {
-                const autocompleteResults = this.textarea.parentElement.getElementsByClassName('autocompleteResults')
-                if (autocompleteResults.length > 0) {
-                    if (autocompleteResults[0].style.display !== 'none') return
-                }
-            }
+            if (this._isAutocompleteOpen()) return
 
             let value = this.textarea.value.trim()
             if (value === this.prompt.trim()) {

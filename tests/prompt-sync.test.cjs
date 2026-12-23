@@ -44,6 +44,7 @@ function makePrompt(options = {}) {
             'TagMixin', 'GroupTagsMixin', 'IconSvg', 'HighlightPrompt', 'ColorPicker',
         ].map(name => [name, {}])),
         updateInput: textarea => inputs.push(textarea.value),
+        document: {activeElement: null},
     })
     const prompt = {
         ...Object.fromEntries(Object.entries(component.props).map(([name, prop]) => [name, prop.default])),
@@ -387,4 +388,20 @@ test('weight 0 is always written on a LoRA, since no number means full strength'
             assert.equal(prompt.textarea.value, expected.replace(':0', ':0.3'))
         }
     }
+})
+
+test('a prompt left while the autocomplete popup is open is synced once it closes', () => {
+    const popup = {style: {display: 'flex'}}
+    const textarea = {
+        value: 'blue eyes',
+        parentElement: {getElementsByClassName: name => name === 'autocompleteParent' ? [popup] : []},
+    }
+    const {prompt} = makePrompt({textarea, autoLoadWebuiPrompt: true})
+    prompt.onTextareaChange = event => prompt._onTextareaChange(event)
+    prompt.polledValue = ''
+    prompt._pollTextarea()
+    assert.equal(prompt.tags.length, 0)
+    popup.style.display = 'none'
+    prompt._pollTextarea()
+    assert.deepEqual([...prompt.tags].map(tag => tag.value), ['blue eyes'])
 })
