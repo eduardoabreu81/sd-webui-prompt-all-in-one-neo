@@ -7,7 +7,7 @@
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
-[![Version](https://img.shields.io/badge/Version-0.5.1-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
+[![Version](https://img.shields.io/badge/Version-0.5.2-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-all-in-one-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/stargazers)
 
@@ -33,6 +33,13 @@
 ---
 
 ## 🆕 What's New
+
+### v0.5.2 - Numbers Stay as You Typed Them
+
+- **Prompt scheduling keeps your numbers** - `[cat:dog:1.0]` no longer turns into `[cat:dog:1]`. The WebUI reads `1.0` as 100% of the steps but `1` as step 1, so the swap happened right at the start. A number in a tag now only changes when you change it in the panel
+- **A LoRA set to 0 stays at 0** - lowering a LoRA to 0 in the panel used to remove the number, and a LoRA without a number loads at full strength
+- **Text after a colon is no longer read as a weight** - `subject: 1girl` lost its space and was treated as the tag `subject` with weight 1, so changing its weight broke the text
+- **The last words you type always become tags** - with [Tag Autocomplete Neo](https://github.com/eduardoabreu81/sd-webui-tagcomplete-neo) installed, clicking outside the prompt while its list was open could leave them out of the panel until your next edit
 
 ### v0.5.1 - LoRA Popup Stays Clear of the Tag
 
